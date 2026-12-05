@@ -14,8 +14,6 @@
             --card-bg: rgba(255, 255, 255, 0.97);
             --primary: #e11d48;
             --primary-hover: #be123c;
-            --accent: #f59e0b;
-            --success: #10b981;
             --whatsapp: #22c55e;
             --whatsapp-hover: #16a34a;
             --text-main: #0f172a;
@@ -94,7 +92,7 @@
             margin-bottom: 12px;
         }
 
-        input[type="text"], select {
+        input[type="text"] {
             padding: 12px 14px;
             border: 1.5px solid var(--border);
             border-radius: 12px;
@@ -104,23 +102,22 @@
             background: #f8fafc;
         }
 
-        input[type="text"]:focus, select:focus {
+        input[type="text"]:focus {
             border-color: var(--primary);
             background: #ffffff;
             box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
         }
 
         #person-name { flex: 1; }
-        #person-group { width: 115px; font-weight: 600; color: var(--text-main); cursor: pointer; }
 
         .btn-add {
             background: var(--text-main);
             color: white;
             border: none;
             border-radius: 12px;
-            padding: 0 16px;
+            padding: 0 18px;
             font-weight: 700;
-            font-size: 1.2rem;
+            font-size: 1.25rem;
             cursor: pointer;
             transition: transform 0.1s, background 0.2s;
         }
@@ -162,25 +159,15 @@
         .chip {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             background: #ffffff;
             border: 1px solid var(--border);
-            padding: 6px 10px;
+            padding: 6px 12px;
             border-radius: 10px;
             font-size: 0.88rem;
             font-weight: 600;
             box-shadow: 0 1px 2px rgba(0,0,0,0.04);
         }
-
-        .chip-tag {
-            font-size: 0.7rem;
-            padding: 2px 6px;
-            border-radius: 6px;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-        .tag-casa { background: #dbeafe; color: #1d4ed8; }
-        .tag-viagem { background: #fef3c7; color: #b45309; }
 
         .chip-remove {
             background: none;
@@ -188,7 +175,7 @@
             color: #94a3b8;
             font-weight: bold;
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 1.05rem;
             line-height: 1;
             padding-left: 2px;
         }
@@ -201,18 +188,6 @@
             padding: 14px;
             margin-bottom: 20px;
         }
-
-        .checkbox-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.86rem;
-            font-weight: 500;
-            color: var(--text-main);
-            cursor: pointer;
-            margin-bottom: 12px;
-        }
-        .checkbox-row input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
 
         .btn-primary {
             width: 100%;
@@ -230,7 +205,6 @@
         .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
         .btn-primary:active { transform: translateY(0); }
 
-        /* Lista de Links Gerados */
         .results-section {
             margin-top: 26px;
             border-top: 1.5px solid var(--border);
@@ -285,7 +259,6 @@
         }
         .btn-cp:hover { background: #cbd5e1; }
 
-        /* Tela do Participante */
         .participant-card { text-align: center; }
 
         .envelope-box {
@@ -294,7 +267,6 @@
             border-radius: 20px;
             padding: 32px 20px;
             margin: 22px 0;
-            position: relative;
         }
 
         .gift-icon {
@@ -358,17 +330,223 @@
     <div id="organizer-view" class="app-card">
         <div class="top-badge">✨ Sorteio Privado</div>
         <h1>Amigo Secreto</h1>
-        <p class="subtitle">Adicione os participantes abaixo. O sistema gera um link criptografado para cada pessoa.</p>
+        <p class="subtitle">Adicione todos os participantes. Qualquer pessoa pode tirar qualquer outra, exceto a si mesma.</p>
 
         <div class="input-group">
             <input type="text" id="person-name" placeholder="Nome do participante..." onkeypress="if(event.key==='Enter') adicionarPessoa()">
-            <select id="person-group" title="Grupo do participante">
-                <option value="Casa">🏠 Casa</option>
-                <option value="Viagem">✈️ Viagem</option>
-            </select>
             <button class="btn-add" onclick="adicionarPessoa()" title="Adicionar">+</button>
         </div>
 
         <div class="participants-header">
             <span>Participantes</span>
-            <span class="count-pill" id="count
+            <span class="count-pill" id="count-badge">0 pessoas</span>
+        </div>
+
+        <div class="chips-area" id="chips-container">
+            <span style="color: #94a3b8; font-size: 0.85rem; margin: auto;">Nenhum participante adicionado ainda</span>
+        </div>
+
+        <div class="settings-box">
+            <input type="text" id="event-rule" style="width: 100%; background: #fff;" placeholder="Valor sugerido ou observação (Ex: Presente até R$ 60)">
+        </div>
+
+        <button class="btn-primary" onclick="realizarSorteio()">🎲 Sortear e Gerar Links</button>
+
+        <div id="results-area" class="results-section hidden">
+            <h3 style="font-size: 1.05rem; margin-bottom: 4px;">✅ Links Prontos para Envio</h3>
+            <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 14px;">Clique em <strong>WhatsApp</strong> para enviar no privado de cada participante.</p>
+            <div id="links-list"></div>
+        </div>
+    </div>
+
+    <!-- TELA DO PARTICIPANTE -->
+    <div id="participant-view" class="app-card participant-card hidden">
+        <div class="top-badge">🎁 Convite Exclusivo</div>
+        <h1>Olá, <span id="p-name"></span>!</h1>
+        <p class="subtitle">Seu amigo secreto já foi sorteado. Certifique-se de que ninguém está olhando para sua tela.</p>
+
+        <div id="sealed-box" class="envelope-box">
+            <span class="gift-icon">✉️</span>
+            <p style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Envelope Lacrado</p>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 18px;">Toque no botão abaixo para abrir</p>
+            <button class="btn-primary" onclick="abrirEnvelope()">👀 Revelar Meu Amigo Secreto</button>
+        </div>
+
+        <div id="open-box" class="revealed-card hidden">
+            <div class="revealed-label">Você tirou</div>
+            <div class="revealed-name" id="p-target"></div>
+            <div id="p-rule" class="info-pill hidden"></div>
+        </div>
+
+        <p style="font-size: 0.78rem; color: #94a3b8; margin-top: 10px;">Tire um print para não esquecer! 🤫</p>
+    </div>
+
+    <script>
+        let listaNomes = [];
+
+        function adicionarPessoa() {
+            const input = document.getElementById('person-name');
+            const nome = input.value.trim();
+
+            if (!nome) return;
+            if (listaNomes.some(n => n.toLowerCase() === nome.toLowerCase())) {
+                alert('Esse nome já foi adicionado!');
+                return;
+            }
+
+            listaNomes.push(nome);
+            input.value = '';
+            input.focus();
+            atualizarListaUI();
+        }
+
+        function removerPessoa(index) {
+            listaNomes.splice(index, 1);
+            atualizarListaUI();
+        }
+
+        function atualizarListaUI() {
+            const container = document.getElementById('chips-container');
+            const badge = document.getElementById('count-badge');
+            badge.innerText = `${listaNomes.length} ${listaNomes.length === 1 ? 'pessoa' : 'pessoas'}`;
+
+            if (listaNomes.length === 0) {
+                container.innerHTML = '<span style="color: #94a3b8; font-size: 0.85rem; margin: auto;">Nenhum participante adicionado ainda</span>';
+                return;
+            }
+
+            container.innerHTML = '';
+            listaNomes.forEach((nome, idx) => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.innerHTML = `
+                    <span>${nome}</span>
+                    <button class="chip-remove" onclick="removerPessoa(${idx})" title="Remover">&times;</button>
+                `;
+                container.appendChild(chip);
+            });
+        }
+
+        function encodePayload(obj) {
+            const bytes = new TextEncoder().encode(JSON.stringify(obj));
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodePayload(str) {
+            let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return JSON.parse(new TextDecoder().decode(bytes));
+        }
+
+        // Embaralha e forma um ciclo fechado onde ninguém tira a si mesmo
+        function gerarCicloSorteio(nomes) {
+            const embaralhado = [...nomes];
+            for (let i = embaralhado.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [embaralhado[i], embaralhado[j]] = [embaralhado[j], embaralhado[i]];
+            }
+
+            const mapa = {};
+            for (let i = 0; i < embaralhado.length; i++) {
+                const quemTira = embaralhado[i];
+                const quemSaiu = embaralhado[(i + 1) % embaralhado.length];
+                mapa[quemTira] = quemSaiu;
+            }
+            return mapa;
+        }
+
+        function realizarSorteio() {
+            if (listaNomes.length < 2) {
+                alert('Adicione pelo menos 2 participantes para realizar o sorteio.');
+                return;
+            }
+
+            const regra = document.getElementById('event-rule').value.trim();
+            const resultadoMapa = gerarCicloSorteio(listaNomes);
+            const baseUrl = window.location.href.split('?')[0];
+            const listEl = document.getElementById('links-list');
+            listEl.innerHTML = '';
+
+            listaNomes.forEach((nome, i) => {
+                const token = encodePayload({
+                    de: nome,
+                    para: resultadoMapa[nome],
+                    regra: regra
+                });
+                const url = `${baseUrl}?c=${token}`;
+                const msg = encodeURIComponent(`Olá ${nome}! 🎁 Aqui está o link secreto para você descobrir quem tirou no nosso Amigo Secreto (não compartilhe com ninguém):\n\n${url}`);
+
+                const row = document.createElement('div');
+                row.className = 'link-row';
+                row.id = `row-${i}`;
+                row.innerHTML = `
+                    <div class="link-info">
+                        <strong>${nome}</strong>
+                        <span id="status-${i}">Aguardando envio</span>
+                    </div>
+                    <div class="actions">
+                        <a href="https://wa.me/?text=${msg}" target="_blank" class="btn-wa" onclick="marcarEnviado(${i})">WhatsApp</a>
+                        <button class="btn-cp" onclick="copiarUrl('${url}', ${i}, this)">Copiar</button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('results-area').classList.remove('hidden');
+            document.getElementById('results-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function marcarEnviado(idx) {
+            document.getElementById(`row-${idx}`).classList.add('sent');
+            document.getElementById(`status-${idx}`).innerText = '✓ Link enviado';
+        }
+
+        function copiarUrl(url, idx, btn) {
+            navigator.clipboard.writeText(url);
+            marcarEnviado(idx);
+            const orig = btn.innerText;
+            btn.innerText = 'Copiado!';
+            setTimeout(() => btn.innerText = orig, 2000);
+        }
+
+        function abrirEnvelope() {
+            document.getElementById('sealed-box').classList.add('hidden');
+            document.getElementById('open-box').classList.remove('hidden');
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get('c');
+            if (token) {
+                try {
+                    const dados = decodePayload(token);
+                    document.getElementById('organizer-view').classList.add('hidden');
+                    document.getElementById('participant-view').classList.remove('hidden');
+                    document.getElementById('p-name').innerText = dados.de;
+                    document.getElementById('p-target').innerText = dados.para;
+                    if (dados.regra) {
+                        const ruleEl = document.getElementById('p-rule');
+                        ruleEl.innerText = '📌 ' + dados.regra;
+                        ruleEl.classList.remove('hidden');
+                    }
+                } catch (e) {
+                    alert('Este link de Amigo Secreto é inválido.');
+                }
+            }
+        };
+    </script>
+</body>
+</html>
