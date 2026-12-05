@@ -3,299 +3,372 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amigo Secreto da Família</title>
+    <title>Amigo Secreto • Sorteio Oficial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
-            --primary: #d9383a;
-            --primary-dark: #b02527;
-            --secondary: #2e7d32;
-            --bg: #f4f6f9;
-            --card: #ffffff;
-            --text: #333333;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31102f 100%);
+            --card-bg: rgba(255, 255, 255, 0.97);
+            --primary: #e11d48;
+            --primary-hover: #be123c;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --whatsapp: #22c55e;
+            --whatsapp-hover: #16a34a;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
         }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            background-color: var(--bg);
-            color: var(--text);
+
+        * {
+            box-sizing: border-box;
             margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);
         }
-        .container {
-            background: var(--card);
-            max-width: 500px;
+
+        .app-card {
+            background: var(--card-bg);
             width: 100%;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            text-align: center;
+            max-width: 480px;
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.4s ease-out;
         }
-        h1 { color: var(--primary); margin-top: 0; font-size: 1.8rem; }
-        p { color: #666; line-height: 1.5; }
-        textarea, input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 1rem;
-            margin-bottom: 15px;
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        textarea { height: 160px; resize: vertical; }
-        .checkbox-group {
-            text-align: left;
-            background: #f9f9f9;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            font-size: 0.9rem;
+
+        .top-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffe4e6;
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
         }
-        button {
-            background: var(--primary);
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"], select {
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #f8fafc;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+        }
+
+        #person-name { flex: 1; }
+        #person-group { width: 115px; font-weight: 600; color: var(--text-main); cursor: pointer; }
+
+        .btn-add {
+            background: var(--text-main);
             color: white;
             border: none;
-            padding: 14px 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
+            border-radius: 12px;
+            padding: 0 16px;
+            font-weight: 700;
+            font-size: 1.2rem;
             cursor: pointer;
-            width: 100%;
-            transition: background 0.2s;
+            transition: transform 0.1s, background 0.2s;
         }
-        button:hover { background: var(--primary-dark); }
-        .btn-whatsapp {
-            background: #25D366;
-            padding: 8px 12px;
-            font-size: 0.85rem;
-            width: auto;
-            text-decoration: none;
-            color: white;
-            border-radius: 6px;
-            font-weight: bold;
-            display: inline-block;
-        }
-        .btn-copy {
-            background: #555;
-            padding: 8px 12px;
-            font-size: 0.85rem;
-            width: auto;
-            margin-left: 5px;
-        }
-        .result-item {
+        .btn-add:hover { background: #334155; }
+        .btn-add:active { transform: scale(0.96); }
+
+        .participants-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-            text-align: left;
+            margin: 18px 0 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
-        .secret-box {
-            background: #fff3cd;
-            border: 2px dashed #ffc107;
-            padding: 25px;
-            border-radius: 12px;
-            margin: 20px 0;
+
+        .count-pill {
+            background: #e2e8f0;
+            color: var(--text-main);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.78rem;
         }
-        .secret-name {
-            font-size: 2rem;
+
+        .chips-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px;
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        .chip-tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .tag-casa { background: #dbeafe; color: #1d4ed8; }
+        .tag-viagem { background: #fef3c7; color: #b45309; }
+
+        .chip-remove {
+            background: none;
+            border: none;
+            color: #94a3b8;
             font-weight: bold;
-            color: var(--secondary);
-            margin: 10px 0;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding-left: 2px;
         }
-        .hidden { display: none; }
-        .hint { font-size: 0.85rem; color: #888; margin-top: -10px; margin-bottom: 15px; text-align: left; }
+        .chip-remove:hover { color: var(--primary); }
+
+        .settings-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .checkbox-row input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.4);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+
+        /* Lista de Links Gerados */
+        .results-section {
+            margin-top: 26px;
+            border-top: 1.5px solid var(--border);
+            padding-top: 22px;
+        }
+
+        .link-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.2s;
+        }
+        .link-row.sent {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .link-info strong { display: block; font-size: 0.95rem; }
+        .link-info span { font-size: 0.78rem; color: var(--text-muted); }
+
+        .actions { display: flex; gap: 6px; }
+
+        .btn-wa {
+            background: var(--whatsapp);
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.2s;
+        }
+        .btn-wa:hover { background: var(--whatsapp-hover); }
+
+        .btn-cp {
+            background: #e2e8f0;
+            color: var(--text-main);
+            border: none;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-cp:hover { background: #cbd5e1; }
+
+        /* Tela do Participante */
+        .participant-card { text-align: center; }
+
+        .envelope-box {
+            background: linear-gradient(145deg, #fff1f2, #ffe4e6);
+            border: 2px dashed #fda4af;
+            border-radius: 20px;
+            padding: 32px 20px;
+            margin: 22px 0;
+            position: relative;
+        }
+
+        .gift-icon {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .revealed-card {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 32px 20px;
+            margin: 22px 0;
+            box-shadow: 0 15px 30px -10px rgba(4, 120, 87, 0.5);
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .revealed-label {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.85;
+            margin-bottom: 6px;
+        }
+
+        .revealed-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 8px 0 14px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .info-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-<div class="container">
     <!-- TELA DO ORGANIZADOR -->
-    <div id="organizer-view">
-        <h1>🎁 Amigo Secreto</h1>
-        <p>Digite os nomes dos participantes (um por linha).</p>
-        
-        <textarea id="names-input" placeholder="Ex:&#10;Jonas (Casa)&#10;Esposa (Casa)&#10;Filha (Casa)&#10;Tia Maria (Viagem)&#10;Primo João (Viagem)"></textarea>
-        <div class="hint">💡 Dica: Se quiser impedir que pessoas do mesmo grupo tirem entre si, coloque o grupo entre parênteses como no exemplo acima.</div>
+    <div id="organizer-view" class="app-card">
+        <div class="top-badge">✨ Sorteio Privado</div>
+        <h1>Amigo Secreto</h1>
+        <p class="subtitle">Adicione os participantes abaixo. O sistema gera um link criptografado para cada pessoa.</p>
 
-        <input type="text" id="event-info" placeholder="Valor do presente ou data (opcional) - Ex: R$ 50,00">
-
-        <div class="checkbox-group">
-            <label>
-                <input type="checkbox" id="block-groups" style="width: auto; margin-right: 8px;">
-                Impedir que pessoas com o mesmo texto entre (parênteses) tirem entre si
-            </label>
+        <div class="input-group">
+            <input type="text" id="person-name" placeholder="Nome do participante..." onkeypress="if(event.key==='Enter') adicionarPessoa()">
+            <select id="person-group" title="Grupo do participante">
+                <option value="Casa">🏠 Casa</option>
+                <option value="Viagem">✈️ Viagem</option>
+            </select>
+            <button class="btn-add" onclick="adicionarPessoa()" title="Adicionar">+</button>
         </div>
 
-        <button onclick="gerarSorteio()">🎲 Realizar Sorteio e Gerar Links</button>
-
-        <div id="links-container" class="hidden" style="margin-top: 25px;">
-            <h3>✅ Links Gerados!</h3>
-            <p style="font-size: 0.9rem;">Envie cada link no privado da pessoa. Nem você consegue ver quem tirou quem!</p>
-            <div id="links-list"></div>
-        </div>
-    </div>
-
-    <!-- TELA DO PARTICIPANTE -->
-    <div id="participant-view" class="hidden">
-        <h1>🎁 Amigo Secreto</h1>
-        <p>Olá, <strong id="viewer-name"></strong>!</p>
-        <p>Certifique-se de que ninguém está olhando para a tela do seu celular antes de revelar.</p>
-        
-        <button id="reveal-btn" onclick="revelarAmigo()" style="background: var(--secondary); margin-top: 15px;">
-            👀 Revelar Meu Amigo Secreto
-        </button>
-
-        <div id="secret-result" class="secret-box hidden">
-            <div>Você tirou:</div>
-            <div class="secret-name" id="target-name"></div>
-            <div id="display-info" style="font-size: 0.95rem; color: #555; margin-top: 10px;"></div>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Codifica e decodifica com suporte a acentos (UTF-8) + embaralhamento simples
-    function encodeData(obj) {
-        const str = JSON.stringify(obj);
-        const bytes = new TextEncoder().encode(str);
-        let bin = '';
-        bytes.forEach(b => bin += String.fromCharCode(b));
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function decodeData(encoded) {
-        let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
-        while (base64.length % 4) base64 += '=';
-        const bin = atob(base64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
-    }
-
-    function extrairGrupo(nome) {
-        const match = nome.match(/\(([^)]+)\)/);
-        return match ? match[1].trim().toLowerCase() : null;
-    }
-
-    function limparNome(nome) {
-        return nome.replace(/\([^)]*\)/g, '').trim();
-    }
-
-    function gerarSorteio() {
-        const rawText = document.getElementById('names-input').value;
-        const info = document.getElementById('event-info').value.trim();
-        const blockGroups = document.getElementById('block-groups').checked;
-
-        const participantes = rawText.split('\n')
-            .map(n => n.trim())
-            .filter(n => n.length > 0)
-            .map(n => ({
-                original: n,
-                nome: limparNome(n),
-                grupo: extrairGrupo(n)
-            }));
-
-        if (participantes.length < 3) {
-            alert('Coloque pelo menos 3 participantes!');
-            return;
-        }
-
-        let sorteados = [];
-        let valido = false;
-        let tentativas = 0;
-
-        while (!valido && tentativas < 5000) {
-            tentativas++;
-            sorteados = [...participantes].sort(() => Math.random() - 0.5);
-            valido = true;
-
-            for (let i = 0; i < participantes.length; i++) {
-                const quemTira = participantes[i];
-                const quemSaiu = sorteados[i];
-
-                // Não pode tirar a si mesmo
-                if (quemTira.original === quemSaiu.original) {
-                    valido = false;
-                    break;
-                }
-
-                // Se opção marcada, não pode tirar alguém do mesmo grupo
-                if (blockGroups && quemTira.grupo && quemTira.grupo === quemSaiu.grupo) {
-                    valido = false;
-                    break;
-                }
-            }
-        }
-
-        if (!valido) {
-            alert('Não foi possível gerar um sorteio válido com essas restrições de grupo (um grupo tem mais pessoas que a metade do total). Desmarque a opção de grupos ou equilibre os participantes.');
-            return;
-        }
-
-        const baseUrl = window.location.href.split('?')[0];
-        const listDiv = document.getElementById('links-list');
-        listDiv.innerHTML = '';
-
-        participantes.forEach((p, idx) => {
-            const payload = {
-                de: p.nome,
-                para: sorteados[idx].nome,
-                info: info
-            };
-            const code = encodeData(payload);
-            const finalUrl = `${baseUrl}?s=${code}`;
-            const msgZap = encodeURIComponent(`Olá ${p.nome}! 🎁 Aqui está o seu link exclusivo do nosso Amigo Secreto. Clique para descobrir quem você tirou (não mostre para ninguém!): ${finalUrl}`);
-
-            const item = document.createElement('div');
-            item.className = 'result-item';
-            item.innerHTML = `
-                <strong>${p.nome}</strong>
-                <div>
-                    <a href="https://wa.me/?text=${msgZap}" target="_blank" class="btn-whatsapp">WhatsApp</a>
-                    <button class="btn-copy" onclick="copiarLink('${finalUrl}', this)">Copiar</button>
-                </div>
-            `;
-            listDiv.appendChild(item);
-        });
-
-        document.getElementById('links-container').classList.remove('hidden');
-    }
-
-    function copiarLink(url, btn) {
-        navigator.clipboard.writeText(url);
-        const originalText = btn.innerText;
-        btn.innerText = 'Copiado!';
-        setTimeout(() => btn.innerText = originalText, 2000);
-    }
-
-    // Verifica se a URL possui um código de sorteio
-    window.onload = function() {
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get('s');
-
-        if (code) {
-            try {
-                const data = decodeData(code);
-                document.getElementById('organizer-view').classList.add('hidden');
-                document.getElementById('participant-view').classList.remove('hidden');
-                document.getElementById('viewer-name').innerText = data.de;
-                document.getElementById('target-name').innerText = data.para;
-                if (data.info) {
-                    document.getElementById('display-info').innerText = '📌 ' + data.info;
-                }
-            } catch (e) {
-                alert('Link inválido ou corrompido!');
-            }
-        }
-    };
-
-    function revelarAmigo() {
-        document.getElementById('reveal-btn').classList.add('hidden');
-        document.getElementById('secret-result').classList.remove('hidden');
-    }
-</script>
-
-</body>
-</html>
+        <div class="participants-header">
+            <span>Participantes</span>
+            <span class="count-pill" id="count
