@@ -189,6 +189,46 @@
             margin-bottom: 20px;
         }
 
+        .field-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .value-prefix-wrap {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .value-prefix-wrap:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+        }
+
+        .value-prefix {
+            background: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 12px 12px;
+            border-right: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .value-prefix-wrap input {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            flex: 1;
+        }
+
         .btn-primary {
             width: 100%;
             background: var(--primary);
@@ -347,7 +387,11 @@
         </div>
 
         <div class="settings-box">
-            <input type="text" id="event-rule" style="width: 100%; background: #fff;" placeholder="Valor sugerido ou observação (Ex: Presente até R$ 60)">
+            <label class="field-label" for="event-rule">Limite do presente (opcional)</label>
+            <div class="value-prefix-wrap">
+                <span class="value-prefix">Valor até</span>
+                <input type="text" id="event-rule" placeholder="Ex: R$ 60,00">
+            </div>
         </div>
 
         <button class="btn-primary" onclick="realizarSorteio()">🎲 Sortear e Gerar Links</button>
@@ -383,6 +427,15 @@
 
     <script>
         let listaNomes = [];
+
+        function formatarValorAte(raw) {
+            const limpo = raw.trim();
+            if (!limpo) return '';
+            if (/^(valor\s+at[eé]|at[eé])\b/i.test(limpo)) {
+                return limpo.replace(/^at[eé]\b/i, 'Valor até');
+            }
+            return `Valor até ${limpo}`;
+        }
 
         function adicionarPessoa() {
             const input = document.getElementById('person-name');
@@ -443,7 +496,6 @@
             return JSON.parse(new TextDecoder().decode(bytes));
         }
 
-        // Embaralha e forma um ciclo fechado onde ninguém tira a si mesmo
         function gerarCicloSorteio(nomes) {
             const embaralhado = [...nomes];
             for (let i = embaralhado.length - 1; i > 0; i--) {
@@ -466,7 +518,7 @@
                 return;
             }
 
-            const regra = document.getElementById('event-rule').value.trim();
+            const regra = formatarValorAte(document.getElementById('event-rule').value);
             const resultadoMapa = gerarCicloSorteio(listaNomes);
             const baseUrl = window.location.href.split('?')[0];
             const listEl = document.getElementById('links-list');
@@ -479,7 +531,8 @@
                     regra: regra
                 });
                 const url = `${baseUrl}?c=${token}`;
-                const msg = encodeURIComponent(`Olá ${nome}! 🎁 Aqui está o link secreto para você descobrir quem tirou no nosso Amigo Secreto (não compartilhe com ninguém):\n\n${url}`);
+                const textoRegra = regra ? `\n🎁 ${regra}` : '';
+                const msg = encodeURIComponent(`Olá ${nome}! 🎁 Aqui está o link secreto para você descobrir quem tirou no nosso Amigo Secreto (não compartilhe com ninguém):${textoRegra}\n\n${url}`);
 
                 const row = document.createElement('div');
                 row.className = 'link-row';
